@@ -153,7 +153,7 @@ function render(){
       
       <div class="pic">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:gift}</div>
       <div class="body">
-        <h2>${Number.isFinite(i.num)?`<span class="num">${i.num}</span> `:''}${esc(i.name)}</h2>
+        <h2>${esc(i.name)}</h2>
         <div class="meta">${i.shop?`<span>${esc(i.shop)}</span>`:''}${i.price?`<span class="price">${esc(i.price)}</span>`:''}${i.cat?`<span>${esc(i.cat)}</span>`:''}</div>
         ${i.note?`<p class="note">${esc(i.note)}</p>`:''}
         ${i.region==='us'?`<div class="us"><b>US only:</b> ship to Lucas's apartment, not the family home.</div>`:''}
