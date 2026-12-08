@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="ticks-db" content="https://lucas-christmas-wishlist-default-rtdb.firebaseio.com/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lucas's Christmas wishlist</title>
+<meta name="description" content="Lucas's Christmas wishlist">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, friendly, family. Plain words, no fuss.
+   IDEA: a stack of luggage-style gift tags tied to presents under the tree.
+   PICTURE: the list itself: tag-shaped cards with photos and a big tick box.
+   COLOUR and TYPE: pine green field, warm paper tags, holly red accent; DM Serif Display + Nunito Sans.
+   LAYOUT: short header with counts, sticky filter row, responsive grid of tags, add-item sheet for Lucas. */
+:root{color-scheme:light dark;
+--bg:light-dark(#0f3b2e,#0a2219);--band:light-dark(#134836,#0d2c21);
+--tag:light-dark(#fffaf1,#1b2a24);--ink:light-dark(#1d2421,#efe9dc);--soft:light-dark(#5c6661,#a9b3ad);
+--on:#f6f1e6;--red:#d7263d;--red2:light-dark(#b01c30,#ff5a6e);--gold:#e9b949;--line:light-dark(#e6dccb,#2c3d36);--us:light-dark(#fff0c2,#3a3016);--usink:light-dark(#6b4a00,#f3d58a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}
+header{padding:clamp(28px,4vw,56px) max(5vw,16px) 18px;max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:18px 32px;align-items:end;justify-content:space-between}
+.lede{margin:10px 0 0;max-width:62ch;color:#cfe0d6}
+.counts{display:flex;gap:22px}
+.counts b{display:block;font:400 32px/1 "DM Serif Display",serif;color:var(--gold)}
+.counts span{font-size:14px;color:#cfe0d6}
+.bar{position:sticky;top:0;z-index:5;background:var(--band);border-block:1px solid #ffffff14}
+.bar>div{max-width:1240px;margin:auto;padding:10px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip,button,.btn{font:600 15px/1 "Nunito Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #ffffff33;background:transparent;color:var(--on);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.chip[aria-pressed=true]{background:var(--on);color:#0f3b2e;border-color:var(--on)}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tick:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.search{flex:1 1 180px;min-height:44px;border-radius:22px;border:1px solid #ffffff33;background:#00000026;color:var(--on);font:16px "Nunito Sans",sans-serif;padding:0 16px}
+.search::placeholder{color:#cfe0d6aa}
+.add{background:var(--red);border-color:var(--red);color:#fff;margin-inline-start:auto}
+main{max-width:1240px;margin:auto;padding:24px max(5vw,16px) 64px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:22px}
+.card{position:relative;background:var(--tag);color:var(--ink);border-radius:14px 14px 14px 14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 24px #0000003d}
+.card::before{content:"";position:absolute;top:12px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);box-shadow:inset 0 1px 2px #0006;z-index:2}
+.pic{aspect-ratio:4/3;background:light-dark(#f1e8d8,#22342c);display:grid;place-items:center;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pic svg{width:42%;height:auto;opacity:.9}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h2{font-size:22px}
+.num{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:15px;background:var(--red);color:#fff;font:800 15px/1 "Nunito Sans",sans-serif;vertical-align:4px;margin-right:4px}
+.meta{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 12px}
+.meta .price{white-space:nowrap;font-weight:800;color:var(--ink)}
+.note{font-size:15px;margin:0}
+.us{background:var(--us);color:var(--usink);font-size:14px;border-radius:8px;padding:8px 10px;line-height:1.35}
+.top{position:absolute;top:10px;right:10px;background:var(--gold);color:#3b2a00;font:800 13px/1 "Nunito Sans";padding:6px 9px;border-radius:12px;z-index:2}
+.row{display:flex;gap:8px;align-items:center;margin-top:auto;padding-top:6px}
+.buy{background:#0f3b2e;color:#fff;border-color:#0f3b2e;flex:1;justify-content:center}
+:root[data-theme=dark] .buy{background:#2d6b55;border-color:#2d6b55}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .buy{background:#2d6b55;border-color:#2d6b55}}
+.tick{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;border-radius:22px;border:2px solid var(--line);cursor:pointer;font-weight:800;font-size:15px;user-select:none}
+.tick input{width:22px;height:22px;accent-color:var(--red);margin:0}
+.tick.dis{opacity:.55;cursor:not-allowed}
+.card.done .pic,.card.done h2{opacity:.5}
+.card.done h2{text-decoration:line-through}
+.card.done .tick{border-color:var(--red);color:var(--red2)}
+.ed{display:flex;gap:6px}
+.ed button{min-height:36px;padding:0 12px;font-size:14px;color:var(--soft);border-color:var(--line)}
+.grp{margin:0 0 34px;padding:18px;border:2px dashed var(--gold);border-radius:18px;background:#00000022}
+.grp h3{font:400 28px/1.1 "DM Serif Display",serif;margin:0 0 4px;color:var(--gold)}
+.grp p.gl{margin:0 0 16px;color:#cfe0d6}
+.singles{margin-top:6px}
+.card.covered .pic,.card.covered h2{opacity:.45}
+.covered-note{background:light-dark(#efe6d6,#2a3a33);border-radius:8px;padding:8px 10px;font-size:14px;font-weight:700}
+.empty{background:var(--band);border:2px dashed #ffffff33;border-radius:16px;padding:40px 24px;text-align:center;color:#cfe0d6}
+.empty h2{font-size:32px;color:var(--on);margin-bottom:8px}
+.status{font-size:14px;color:#cfe0d6;margin:0 0 14px;min-height:1em}
+.sheet{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:20;padding:16px}
+.sheet.open{display:grid}
+.sheet form{background:var(--tag);color:var(--ink);border-radius:16px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:22px;display:grid;gap:12px}
+.sheet h2{font-size:30px}
+label.f{display:grid;gap:4px;font-weight:600;font-size:15px}
+label.f small{font-weight:400;color:var(--soft)}
+.f input,.f select,.f textarea{font:16px "Nunito Sans",sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#13201b);color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.prev{max-height:160px;border-radius:10px;object-fit:cover}
+.sheet .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.sheet .ghost{color:var(--ink);border-color:var(--line)}
+.err{color:var(--red2);font-weight:600;margin:0;min-height:1em}
+footer{max-width:1240px;margin:auto;padding:0 max(5vw,16px) 40px;font-size:14px;color:#cfe0d6}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.add{margin-inline-start:0}.counts b{font-size:26px}}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .2s}.card:hover{transform:rotate(-.6deg) translateY(-2px)}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Lucas's Christmas wishlist</h1>
+    <p class="lede">Lots of ideas, no budget: pick anything you like. When you buy something, tick it so nobody else gets the same thing. Items marked <b>US only</b> must go to Lucas's apartment, not the family home.</p>
+  </div>
+  <div class="counts" aria-live="polite"><div><b id="cIdeas">0</b><span>ideas</span></div><div><b id="cLeft">0</b><span>still up for grabs</span></div></div>
+</header>
+<div class="bar"><div>
+  <button class="chip" data-f="all" aria-pressed="true">All</button>
+  <button class="chip" data-f="open" aria-pressed="false">Still available</button>
+  <button class="chip" data-f="done" aria-pressed="false">Ticked</button>
+  <select class="chip" id="cat" aria-label="Category"><option value="">Every category</option></select>
+  <input class="search" id="q" type="search" placeholder="Search the list" aria-label="Search the list">
+  <button class="chip" id="spoil" aria-pressed="false" title="Hides which items are ticked, for Lucas">No spoilers</button>
+</div></div>
+<main>
+  <p class="status" id="status">Loading the list…</p>
+  <div id="grid"></div>
+</main>
+<footer id="foot">Ticks are shared, so everyone sees them straight away. <b>No spoilers</b> hides them, for Lucas.</footer>
+
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||''))?String(u):'';
+const safeId=i=>/^[A-Za-z0-9_\-.~:]+$/.test(String(i||''))?String(i):'';
+const gift='<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="26" width="48" height="32" rx="3" fill="#d7263d"/><rect x="4" y="18" width="56" height="12" rx="3" fill="#b01c30"/><rect x="28" y="18" width="8" height="40" fill="#e9b949"/><path d="M32 18c-6-10-18-10-16-2 1 4 10 3 16 2zm0 0c6-10 18-10 16-2-1 4-10 3-16 2z" fill="none" stroke="#e9b949" stroke-width="4"/></svg>';
+let items=[],ticks={},filter='all',cat='',q='',canEdit=false,canTick=null,db=null,assets=null,editing=null,newImg=null,busy=new Set();
+let spoil=false;try{spoil=localStorage.getItem('wl-spoil')==='1'}catch(e){}
+const status=$('#status');
+const setStatus=t=>status.textContent=t;
+
+function render(){
+  const cats=[...new Set(items.map(i=>i.cat).filter(Boolean))].sort();
+  const cs=$('#cat');const cur=cs.value;
+  cs.innerHTML='<option value="">Every category</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');
+  cs.value=cats.includes(cur)?cur:'';cat=cs.value;
+    const isDone=i=>!spoil&&!!ticks[i.id];
+  const gc={};items.forEach(i=>{if(i.group)gc[i.group]=(gc[i.group]||0)+1});items=items.map(i=>i.group&&gc[i.group]<2?{...i,group:''}:i);const groups=Object.keys(gc).filter(g=>gc[g]>1);
+  const groupDone=g=>!spoil&&items.some(x=>x.group===g&&ticks[x.id]);
+  const covered=i=>!!i.group&&!isDone(i)&&groupDone(i.group);
+  const taken=i=>isDone(i)||covered(i);
+  const units=[...items.filter(i=>!i.group),...groups.map(g=>({id:'g:'+g,group:g}))];
+  $('#cIdeas').textContent=units.length;
+  $('#cLeft').textContent=spoil?'?':units.filter(u=>u.id.startsWith('g:')?!items.some(x=>x.group===u.group&&ticks[x.id]):!ticks[u.id]).length;
+  document.querySelectorAll('.chip[data-f]').forEach(b=>{b.hidden=spoil&&b.dataset.f!=='all'});
+  const ql=q.toLowerCase();
+  const list=items.filter(i=>(filter==='all'||spoil||(filter==='done')===taken(i))&&(!cat||i.cat===cat)&&(!ql||[i.name,i.shop,i.note,i.cat,i.group].join(' ').toLowerCase().includes(ql)))
+    .sort((a,b)=>(taken(a)-taken(b))||((a.num||1e9)-(b.num||1e9))||((b.added||0)-(a.added||0)));
+  const g=$('#grid');
+  if(!items.length){g.innerHTML=`<div class="empty"><h2>The list is being written</h2><p>Lucas is still picking his favourite ideas. Check back soon.</p></div>`;return}
+  if(!list.length){g.innerHTML=`<div class="empty"><h2>Nothing matches</h2><p>Try another filter or search.</p></div>`;return}
+  const card=i=>{
+    const done=isDone(i),cov=covered(i),url=safeUrl(i.url),img=/^images\/[\w.-]+$/.test(i.img||'')?i.img:'';
+    const tickDis=canTick===false;
+    return `<article class="card${done?' done':''}${cov?' covered':''}">
+      
+      <div class="pic">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:gift}</div>
+      <div class="body">
+        <h2>${Number.isFinite(i.num)?`<span class="num">${i.num}</span> `:''}${esc(i.name)}</h2>
+        <div class="meta">${i.shop?`<span>${esc(i.shop)}</span>`:''}${i.price?`<span class="price">${esc(i.price)}</span>`:''}${i.cat?`<span>${esc(i.cat)}</span>`:''}</div>
+        ${i.note?`<p class="note">${esc(i.note)}</p>`:''}
+        ${i.region==='us'?`<div class="us"><b>US only:</b> ship to Lucas's apartment, not the family home.</div>`:''}
+        ${cov?`<div class="covered-note">Covered: one from this group has already been bought.</div>`:''}
+        <div class="row">
+          ${url&&!cov?`<a class="btn buy" href="${esc(url)}" target="_blank" rel="noopener">View &amp; buy</a>`:''}
+          ${spoil||cov?'':`<label class="tick${tickDis?' dis':''}" title="${tickDis?'You need Contributor access to tick items':'Tick once you have bought it'}"><input type="checkbox" data-t="${esc(i.id)}"${done?' checked':''}${tickDis?' disabled':''}> ${done?'Bought':'Got it?'}</label>`}
+        </div>
+        
+      </div></article>`};
+  const shown=groups.filter(gr=>list.some(i=>i.group===gr)).sort((a,b)=>Math.min(...list.filter(i=>i.group===a).map(i=>i.num||1e9))-Math.min(...list.filter(i=>i.group===b).map(i=>i.num||1e9)));
+  const singles=list.filter(i=>!i.group);
+  g.innerHTML=shown.map(gr=>{
+    const got=groupDone(gr);
+    return `<section class="grp"><h3>${esc(gr)}</h3><p class="gl">${got?'One of these has been bought, so the others are covered.':'A few options to choose from. Any one of these would be lovely.'}</p><div class="grid">${list.filter(i=>i.group===gr).map(card).join('')}</div></section>`}).join('')
+    +(singles.length?`<div class="grid singles">${singles.map(card).join('')}</div>`:'');
+}
+
+document.querySelectorAll('.chip[data-f]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('.chip[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}));
+$('#cat').addEventListener('change',e=>{cat=e.target.value;render()});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim();render()});
+const spBtn=$('#spoil');spBtn.setAttribute('aria-pressed',spoil);
+spBtn.addEventListener('click',()=>{spoil=!spoil;spBtn.setAttribute('aria-pressed',spoil);try{localStorage.setItem('wl-spoil',spoil?'1':'0')}catch(e){}if(spoil){filter='all';document.querySelectorAll('.chip[data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'))}render()});
+
+// Shared ticks live in a Firebase Realtime Database (REST). Without it, ticks stay on this device.
+const FB=(document.querySelector('meta[name=ticks-db]')||{}).content||'';
+const LS='wl-ticks';
+const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return{}}};
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(ticks))}catch(e){}};
+const fbUrl=id=>FB.replace(/\/?$/,'/')+'ticks'+(id?'/'+encodeURIComponent(id):'')+'.json';
+async function pullTicks(){
+  if(!FB){ticks=loadLocal();return}
+  const r=await fetch(fbUrl(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);
+  const d=await r.json()||{};ticks={};for(const k in d)if(d[k]&&d[k].done)ticks[k]=d[k];
+}
+async function pushTick(id,on){
+  if(!FB){saveLocal();return}
+  const r=await fetch(fbUrl(id),on?{method:'PUT',body:JSON.stringify({done:true,at:Date.now()})}:{method:'DELETE'});
+  if(!r.ok)throw new Error(r.status);
+}
+$('#grid').addEventListener('change',async e=>{
+  const id=e.target.dataset.t;if(!id)return;
+  if(busy.has(id)){e.target.checked=!e.target.checked;return}
+  const on=e.target.checked;busy.add(id);
+  const prev=ticks[id];if(on)ticks[id]={done:true,at:Date.now()};else delete ticks[id];render();
+  try{await pushTick(id,on);setStatus('')}
+  catch(err){if(prev)ticks[id]=prev;else delete ticks[id];setStatus('That tick didn\'t save. Please try again.');render()}
+  finally{busy.delete(id)}
+});
+(async()=>{
+  render();
+  if(!FB)$('#foot').innerHTML='Ticks are saved on this device only for now. <b>No spoilers</b> hides them, for Lucas.';
+  try{const r=await fetch('items.json',{cache:'no-cache'});items=await r.json()}catch(e){setStatus('The list couldn\'t be loaded right now. Try reopening the page.');return}
+  try{await pullTicks();setStatus('')}catch(e){setStatus('Ticks couldn\'t be loaded just now, so some bought items may not show as ticked.')}
+  render();
+  if(FB){const refresh=async()=>{if(document.hidden||busy.size)return;try{await pullTicks();render()}catch(e){}};setInterval(refresh,20000);document.addEventListener('visibilitychange',refresh)}
+})();
+}
+</script>
+</body>
+</html>
