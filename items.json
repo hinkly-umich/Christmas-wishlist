@@ -258,5 +258,19 @@
   "top": false,
   "url": "https://displate.com/displate/10830447",
   "id": "dp-interstellar"
+ },
+ {
+  "added": 1796756900000,
+  "cat": "Desk setup",
+  "img": "images/benq-halo2.webp",
+  "name": "BenQ ScreenBar Halo 2 monitor light",
+  "note": "Monitor light bar with a wireless dial. Cheaper in the US than the UK (£149).",
+  "num": 64,
+  "price": "about $180",
+  "region": "us",
+  "shop": "BenQ (US)",
+  "top": false,
+  "url": "https://www.benq.com/en-us/lighting/monitor-light/screenbar-halo-2/buy.html",
+  "id": "benq-halo2"
  }
 ]
